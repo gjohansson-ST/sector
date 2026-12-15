@@ -3,7 +3,7 @@
 import copy
 import logging
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, override
 from zoneinfo import ZoneInfo
 
 from homeassistant.components.recorder import history
@@ -137,9 +137,11 @@ class SectorPanelInfoDataUpdateCoordinator(SectorBaseDataUpdateCoordinator):
             update_interval=timedelta(minutes=5),
         )
 
+    @override
     async def _async_setup(self):
         await self._fetch_data()
 
+    @override
     async def _async_update_data(self) -> dict[str, Any]:
         return await self._fetch_data()
 
@@ -208,6 +210,7 @@ class SectorDeviceDataUpdateCoordinator(SectorBaseDataUpdateCoordinator):
         # currently does nothing
         pass
 
+    @override
     async def _async_setup(self):
         try:
             panel_info: PanelInfo = self._panel_info_coordinator.data["panel_info"]
@@ -284,6 +287,7 @@ class SectorDeviceDataUpdateCoordinator(SectorBaseDataUpdateCoordinator):
         except ApiError as error:
             raise UpdateFailed(str(error)) from error
 
+    @override
     async def _async_update_data(self) -> dict[str, Any]:
         try:
             registered_devices: dict[str, Any] = self._device_registry.fetch_devices()

@@ -2,7 +2,7 @@
 
 import logging
 from datetime import datetime
-from typing import Any
+from typing import Any, override
 
 from homeassistant.components.event import EventEntity
 from homeassistant.core import HomeAssistant, callback
@@ -98,6 +98,7 @@ class SectorAlarmEvent(
         )
 
     @property
+    @override
     def event_types(self):
         """Return the list of event types this entity can handle."""
         return ["lock", "unlock", "lock_failed"]
@@ -147,6 +148,7 @@ class SectorAlarmEvent(
                     event_time,
                 )
 
+    @override
     def _trigger_event(self, event_type, event_attributes: dict[str, Any]):
         """Trigger an event update with the latest type."""
         event_timestamp = event_attributes.get(
@@ -162,6 +164,7 @@ class SectorAlarmEvent(
         super()._trigger_event(event_type, event_attributes)
 
     @property
+    @override
     def state(self) -> str:
         """Return the latest event type for the device."""
         _LOGGER.debug(
@@ -172,6 +175,7 @@ class SectorAlarmEvent(
         return self._last_event_type or "No events"
 
     @property
+    @override
     def extra_state_attributes(self):
         """Return additional attributes for the most recent event."""
         if not self._events:
@@ -193,11 +197,13 @@ class SectorAlarmEvent(
             "formatted_event": self._last_formatted_event,
         }
 
+    @override
     def logbook_message(self, event_type: str, event_attributes: dict[str, Any]) -> str:
         """Return a custom logbook message for this entity."""
         return self._last_formatted_event or f"{self._device_name} detected an event."
 
     @property
+    @override
     def unique_id(self):
         """Return the unique ID for this entity."""
         return self._attr_unique_id
@@ -219,6 +225,7 @@ class SectorAlarmEvent(
             _LOGGER.warning("SECTOR_EVENT: Invalid timestamp format: %s", time_str)
             return "unknown"
 
+    @override
     async def async_added_to_hass(self):
         """Set up continuous event processing once added to Home Assistant."""
         await super().async_added_to_hass()
@@ -233,6 +240,7 @@ class SectorAlarmEvent(
         )
 
     @property
+    @override
     def device_info(self):
         """Return device information to associate this entity with a device."""
         return {

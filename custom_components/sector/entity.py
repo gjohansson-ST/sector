@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timedelta
-from typing import Any, TypeVar
+from typing import Any, TypeVar, override
 
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
 )
 from homeassistant.util import dt as dt_util
+from propcache import cached_property
 
 from custom_components.sector.coordinator import (
     DeviceRegistry,
@@ -52,7 +53,8 @@ class SectorAlarmBaseEntity(CoordinatorEntity[_DataT]):
             serial_no,
         )
 
-    @property
+    @cached_property
+    @override
     def device_info(self) -> DeviceInfo:
         """Return device info for integration."""
         return DeviceInfo(
@@ -63,13 +65,15 @@ class SectorAlarmBaseEntity(CoordinatorEntity[_DataT]):
             serial_number=self._serial_no,
         )
 
-    @property
+    @cached_property
+    @override
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return additional state attributes."""
         return {"serial_number": self._serial_no}
 
     @property
-    def available(self) -> bool:
+    @override
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return entity availability."""
         entity = self.entity_data
         if entity is None:

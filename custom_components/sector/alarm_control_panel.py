@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from homeassistant.components.alarm_control_panel import (
     AlarmControlPanelEntity,
@@ -82,7 +82,7 @@ async def async_setup_entry(
         _LOGGER.error("Found no Alarm Control panel to add, this should never happen")
 
 
-class SectorAlarmControlPanel(
+class SectorAlarmControlPanel( # pyright: ignore[reportIncompatibleVariableOverride]
     SectorAlarmBaseEntity[SectorDeviceDataUpdateCoordinator], AlarmControlPanelEntity
 ):
     """
@@ -129,7 +129,8 @@ class SectorAlarmControlPanel(
         )
 
     @property
-    def alarm_state(self) -> AlarmControlPanelState | None:
+    @override
+    def alarm_state(self) -> AlarmControlPanelState | None: # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the state of the device."""
 
         # If there's a pending state, show it instead
@@ -154,6 +155,7 @@ class SectorAlarmControlPanel(
         self._attr_alarm_state = mapped_state
         return self._attr_alarm_state
 
+    @override
     async def async_alarm_arm_away(self, code: str | None = None) -> None:
         """Send arm away command."""
         if not self._is_online():
@@ -189,6 +191,7 @@ class SectorAlarmControlPanel(
             self.async_write_ha_state()
             raise
 
+    @override
     async def async_alarm_arm_home(self, code: str | None = None) -> None:
         """Send arm home command."""
         if not self._is_online():
@@ -224,6 +227,7 @@ class SectorAlarmControlPanel(
             self.async_write_ha_state()
             raise
 
+    @override
     async def async_alarm_disarm(self, code: str | None = None) -> None:
         """Send disarm command."""
         if not self._is_online():
@@ -281,6 +285,7 @@ class SectorAlarmControlPanel(
         return self._panel_online_property
 
     @callback
+    @override
     def _handle_coordinator_update(self) -> None:
         # Detect quick arming settings changes from API
         # If detected, force a reload so cards can adapt

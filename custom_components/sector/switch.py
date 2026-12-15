@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, override
 
 from homeassistant.components.switch import (
     SwitchDeviceClass,
@@ -71,7 +71,7 @@ async def async_setup_entry(
         _LOGGER.debug("No switch entities to add.")
 
 
-class SectorAlarmSwitch(
+class SectorAlarmSwitch( # pyright: ignore[reportIncompatibleVariableOverride]
     SectorAlarmBaseEntity[SectorDeviceDataUpdateCoordinator], SwitchEntity
 ):
     """
@@ -110,7 +110,8 @@ class SectorAlarmSwitch(
         self._attr_is_on: bool | None = None
 
     @property
-    def is_on(self) -> bool:
+    @override
+    def is_on(self) -> bool: # pyright: ignore[reportIncompatibleVariableOverride]
         """Return true if the switch is on."""
         # Assume optimistic state if set
         if self._attr_is_on is not None:
@@ -131,6 +132,7 @@ class SectorAlarmSwitch(
         )
         return str(status).lower() == "on"
 
+    @override
     async def async_turn_on(self, **kwargs) -> None:
         """Turn the switch on."""
         try:
@@ -154,6 +156,7 @@ class SectorAlarmSwitch(
                 "Failed to turn on switch - unexpected error"
             ) from err
 
+    @override
     async def async_turn_off(self, **kwargs) -> None:
         """Turn the switch off."""
         try:
@@ -178,6 +181,7 @@ class SectorAlarmSwitch(
             ) from err
 
     @callback
+    @override
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
 

@@ -1,7 +1,7 @@
 """Locks for Sector Alarm."""
 
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from homeassistant.components.lock import LockEntity
 from homeassistant.components.lock.const import LockState
@@ -70,7 +70,7 @@ async def async_setup_entry(
         _LOGGER.debug("No lock entities to add.")
 
 
-class SectorAlarmLock(
+class SectorAlarmLock( # pyright: ignore[reportIncompatibleVariableOverride]
     SectorAlarmBaseEntity[SectorDeviceDataUpdateCoordinator], LockEntity
 ):
     """
@@ -100,17 +100,20 @@ class SectorAlarmLock(
         self._attr_unique_id = f"{serial_no}_lock"
 
     @property
-    def is_locking(self) -> bool | None:
+    @override
+    def is_locking(self) -> bool | None: # pyright: ignore[reportIncompatibleVariableOverride]
         """Return true if the lock is locking."""
         return self._pending_state == LockState.LOCKING
 
     @property
-    def is_unlocking(self) -> bool | None:
+    @override
+    def is_unlocking(self) -> bool | None: # pyright: ignore[reportIncompatibleVariableOverride]
         """Return true if the lock is unlocking."""
         return self._pending_state == LockState.UNLOCKING
 
     @property
-    def is_locked(self) -> bool:
+    @override
+    def is_locked(self) -> bool: # pyright: ignore[reportIncompatibleVariableOverride]
         """Return true if the lock is locked."""
         # If there's a pending state, show it instead
         if self._pending_state is not None:
@@ -124,6 +127,7 @@ class SectorAlarmLock(
             _LOGGER.debug("Lock %s status is currently: %s", self._serial_no, status)
             return str(status).lower() == "lock"
 
+    @override
     async def async_lock(self, **kwargs) -> None:
         """Lock the device."""
         code: str | None = kwargs.get(ATTR_CODE)
@@ -158,6 +162,7 @@ class SectorAlarmLock(
             self.async_write_ha_state()
             raise
 
+    @override
     async def async_unlock(self, **kwargs) -> None:
         """Unlock the device."""
         code: str | None = kwargs.get(ATTR_CODE)
@@ -195,6 +200,7 @@ class SectorAlarmLock(
             raise
 
     @callback
+    @override
     def _handle_coordinator_update(self) -> None:
         # Reset custom pending state
         self._pending_state = None

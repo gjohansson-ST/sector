@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, override
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -92,7 +92,7 @@ async def async_setup_entry(
         _LOGGER.debug("No sensor entities to add.")
 
 
-class SectorAlarmSensor(
+class SectorAlarmSensor( # pyright: ignore[reportIncompatibleVariableOverride]
     SectorAlarmBaseEntity[SectorDeviceDataUpdateCoordinator], SensorEntity
 ):
     """Base class for a Sector Alarm sensor."""
@@ -114,7 +114,8 @@ class SectorAlarmSensor(
         self._attr_unique_id = f"{serial_no}_{entity_description.key}"
 
     @property
-    def native_value(self) -> float | None:
+    @override
+    def native_value(self) -> float | None: # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the sensor value."""
         entity = self.entity_data or {}
         sensors: dict[str, Any] = entity.get("sensors", {})
