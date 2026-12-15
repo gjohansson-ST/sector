@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, override
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -77,7 +77,7 @@ async def async_setup_entry(
         async_add_entities(entities)
     else:
         _LOGGER.debug(
-            f"No binary sensor entities to add for '{coordinator.__class__.__name__}'"
+            f"No binary sensor entities to add for entry {entry.entry_id} ({entry.title})"
         )
 
 
@@ -170,7 +170,7 @@ def _add_if_unique(entity, entities):
     entities.append(entity)
 
 
-class SectorAlarmBinarySensor(SectorAlarmBaseEntity, BinarySensorEntity):
+class SectorAlarmBinarySensor(SectorAlarmBaseEntity, BinarySensorEntity): # pyright: ignore[reportIncompatibleVariableOverride]
     """Base class for a Sector Alarm binary sensor."""
 
     def __init__(
@@ -191,7 +191,8 @@ class SectorAlarmBinarySensor(SectorAlarmBaseEntity, BinarySensorEntity):
         self._attr_unique_id = f"{serial_no}_{entity_description.key}"
 
     @property
-    def is_on(self) -> bool:
+    @override
+    def is_on(self) -> bool: # pyright: ignore[reportIncompatibleVariableOverride]
         """Return True if the sensor is on."""
         entity: dict[str, Any] = self.entity_data or {}
         sensors = entity.get("sensors", {})
@@ -202,6 +203,7 @@ class SectorAlarmClosedSensor(SectorAlarmBinarySensor):
     """Binary sensor for detecting closed status of doors/windows."""
 
     @property
+    @override
     def is_on(self) -> bool:
         """Return True if the door/window is open (closed: False)."""
         entity: dict[str, Any] = self.entity_data or {}
@@ -214,11 +216,12 @@ class SectorAlarmClosedSensor(SectorAlarmBinarySensor):
             return not is_closed  # negated because we display Open status
 
 
-class SectorAlarmPanelOnlineBinarySensor(SectorAlarmBinarySensor, BinarySensorEntity):
+class SectorAlarmPanelOnlineBinarySensor(SectorAlarmBinarySensor, BinarySensorEntity): # pyright: ignore[reportIncompatibleVariableOverride]
     """Binary sensor for the Sector Alarm panel online status."""
 
     @property
-    def is_on(self):
+    @override
+    def is_on(self): # pyright: ignore[reportIncompatibleVariableOverride]
         """Return True if the panel is online."""
         entity: dict[str, Any] = self.entity_data or {}
         sensors = entity.get("sensors", {})

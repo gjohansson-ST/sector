@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, override
 
 from homeassistant.components.camera import Camera
 from homeassistant.core import HomeAssistant
@@ -86,6 +86,7 @@ class SectorAlarmCamera(
             self._attr_unique_id,
         )
 
+    @override
     async def async_camera_image(
         self, width: int | None = None, height: int | None = None
     ) -> bytes | None:
