@@ -137,14 +137,6 @@ class SectorAlarmControlPanel( # pyright: ignore[reportIncompatibleVariableOverr
         if self._pending_state is not None:
             return self._pending_state
 
-        # If not online, do not bother fetching the state from coordinator.
-        # This because Sector Alarm when not online, will for some reason return
-        # the state ARMED_AWAY. Only the gods knows why.
-        # This is a solution to reduce annoying switches of states that may confuse the user,
-        # by returning previous set state.
-        if not self._is_online():
-            return self._attr_alarm_state
-
         # Map status code to the appropriate Home Assistant state
         status_code = self._panel_alarm_status_property
         mapped_state = ALARM_STATE_TO_HA_STATE.get(status_code)
@@ -158,8 +150,6 @@ class SectorAlarmControlPanel( # pyright: ignore[reportIncompatibleVariableOverr
     @override
     async def async_alarm_arm_away(self, code: str | None = None) -> None:
         """Send arm away command."""
-        if not self._is_online():
-            raise HomeAssistantError("Failed to arm (full) alarm - alarm is offline")
         if not self._is_valid_arm_code(code):
             raise ServiceValidationError("Invalid code length")
 
@@ -194,8 +184,6 @@ class SectorAlarmControlPanel( # pyright: ignore[reportIncompatibleVariableOverr
     @override
     async def async_alarm_arm_home(self, code: str | None = None) -> None:
         """Send arm home command."""
-        if not self._is_online():
-            raise HomeAssistantError("Failed to arm (partial) alarm - alarm is offline")
         if not self._is_valid_arm_code(code):
             raise ServiceValidationError("Invalid code length")
 
@@ -230,8 +218,6 @@ class SectorAlarmControlPanel( # pyright: ignore[reportIncompatibleVariableOverr
     @override
     async def async_alarm_disarm(self, code: str | None = None) -> None:
         """Send disarm command."""
-        if not self._is_online():
-            raise HomeAssistantError("Failed to disarm alarm - alarm is offline")
         if TYPE_CHECKING:
             assert code is not None
         if not self._is_valid_disarm_code(code):
@@ -281,9 +267,6 @@ class SectorAlarmControlPanel( # pyright: ignore[reportIncompatibleVariableOverr
             return True
         return bool(code and len(code) == code_length)
 
-    def _is_online(self) -> bool:
-        return self._panel_online_property
-
     @callback
     @override
     def _handle_coordinator_update(self) -> None:
@@ -323,12 +306,6 @@ class SectorAlarmControlPanel( # pyright: ignore[reportIncompatibleVariableOverr
     def _panel_code_length_property(self) -> int:
         alarm_panel = self.entity_data or {}
         return alarm_panel.get("panel_code_length", 0)
-
-    @property
-    def _panel_online_property(self) -> bool:
-        alarm_panel = self.entity_data or {}
-        sensors: dict[str, Any] = alarm_panel.get("sensors", {})
-        return sensors.get("online", False)
 
     @property
     def _panel_alarm_status_property(self) -> int:
