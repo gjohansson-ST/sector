@@ -1,0 +1,612 @@
+openapi: 3.1.0
+info:
+  title: Sector Alarm API (observed routes)
+  version: 0.1.0
+  description: |
+    Documentation of API routes observed in the bundled Sector Alarm JavaScript client
+    and the previous manual API notes. This is an unofficial, partial contract. Request
+    and response schemas are marked as observed or unspecified; do not assume undocumented
+    behavior from these definitions.
+servers:
+  - url: https://mypagesapi.sectoralarm.net/api
+    description: Sector Alarm API
+security:
+  - bearerAuth: []
+tags:
+  - name: Authentication
+  - name: Panel
+  - name: House check
+  - name: Devices
+  - name: Account
+paths:
+  /Login/Login:
+    post:
+      tags: [Authentication]
+      operationId: loginWithCredentials
+      summary: Log in with account credentials
+      description: Observed in the previous manual API notes. The web client uses Auth0 authorization code with PKCE instead.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login response containing an authorization token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/GetTemperatures:
+    get:
+      tags: [Panel]
+      operationId: getPanelTemperatures
+      summary: Get panel temperatures
+      parameters:
+        - $ref: '#/components/parameters/PanelIdQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/GetPanel:
+    get:
+      tags: [Panel]
+      operationId: getPanel
+      summary: Get panel details
+      parameters:
+        - $ref: '#/components/parameters/PanelIdQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/GetPanelStatus:
+    get:
+      tags: [Panel]
+      operationId: getPanelStatus
+      summary: Get panel status
+      parameters:
+        - $ref: '#/components/parameters/PanelIdQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/Arm:
+    post:
+      tags: [Panel]
+      operationId: armPanel
+      summary: Arm the panel
+      x-state-changing: true
+      requestBody:
+        $ref: '#/components/requestBodies/ObservedJson'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/Disarm:
+    post:
+      tags: [Panel]
+      operationId: disarmPanel
+      summary: Disarm the panel
+      x-state-changing: true
+      requestBody:
+        $ref: '#/components/requestBodies/ObservedJson'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/PartialArm:
+    post:
+      tags: [Panel]
+      operationId: partiallyArmPanel
+      summary: Partially arm the panel
+      x-state-changing: true
+      requestBody:
+        $ref: '#/components/requestBodies/ObservedJson'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/ArmAnnex:
+    post:
+      tags: [Panel]
+      operationId: armAnnex
+      summary: Arm an annex
+      x-state-changing: true
+      requestBody:
+        $ref: '#/components/requestBodies/ObservedJson'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/DisarmAnnex:
+    post:
+      tags: [Panel]
+      operationId: disarmAnnex
+      summary: Disarm an annex
+      x-state-changing: true
+      requestBody:
+        $ref: '#/components/requestBodies/ObservedJson'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/GetSmartplugStatus:
+    get:
+      tags: [Devices]
+      operationId: getSmartplugStatus
+      summary: Get smart-plug status
+      parameters:
+        - $ref: '#/components/parameters/PanelIdQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/TurnOnSmartplug:
+    post:
+      tags: [Devices]
+      operationId: turnOnSmartplug
+      summary: Turn on a smart plug
+      x-state-changing: true
+      parameters:
+        - $ref: '#/components/parameters/SwitchIdQuery'
+        - $ref: '#/components/parameters/PanelIdQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/TurnOffSmartplug:
+    post:
+      tags: [Devices]
+      operationId: turnOffSmartplug
+      summary: Turn off a smart plug
+      x-state-changing: true
+      parameters:
+        - $ref: '#/components/parameters/SwitchIdQuery'
+        - $ref: '#/components/parameters/PanelIdQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/TakePicture:
+    get:
+      tags: [Devices]
+      operationId: takeCameraPicture
+      summary: Request a camera picture
+      description: Although this is a GET route, it triggers a camera action and may have side effects.
+      x-state-changing: true
+      parameters:
+        - $ref: '#/components/parameters/PanelIdQuery'
+        - name: deviceId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/Lock:
+    post:
+      tags: [Devices]
+      operationId: lockDevice
+      summary: Lock a device
+      x-state-changing: true
+      requestBody:
+        $ref: '#/components/requestBodies/ObservedJson'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/Unlock:
+    post:
+      tags: [Devices]
+      operationId: unlockDevice
+      summary: Unlock a device
+      x-state-changing: true
+      requestBody:
+        $ref: '#/components/requestBodies/ObservedJson'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/GetLockStatus:
+    get:
+      tags: [Devices]
+      operationId: getLockStatus
+      summary: Get lock status
+      parameters:
+        - $ref: '#/components/parameters/PanelIdQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Panel/GetLogs:
+    get:
+      tags: [Panel]
+      operationId: getPanelLogs
+      summary: Get panel logs
+      parameters:
+        - $ref: '#/components/parameters/PanelIdQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /v2/panel/logs:
+    get:
+      tags: [Panel]
+      operationId: getPagedPanelLogs
+      summary: Get a page of panel logs
+      parameters:
+        - $ref: '#/components/parameters/PanelIdQuery'
+        - name: pageNumber
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: pageSize
+          in: query
+          required: true
+          schema:
+            type: integer
+            default: 40
+            minimum: 1
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /housecheck/doorsandwindows:
+    post:
+      tags: [House check]
+      operationId: getDoorAndWindowSensors
+      summary: Get door and window sensor data
+      x-data-query: true
+      requestBody:
+        $ref: '#/components/requestBodies/PanelIdQueryBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /housecheck/smokedetectors:
+    post:
+      tags: [House check]
+      operationId: getSmokeDetectors
+      summary: Get smoke detector data
+      x-data-query: true
+      requestBody:
+        $ref: '#/components/requestBodies/PanelIdQueryBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /housecheck/leakagedetectors:
+    post:
+      tags: [House check]
+      operationId: getLeakageDetectors
+      summary: Get leakage detector data
+      x-data-query: true
+      requestBody:
+        $ref: '#/components/requestBodies/PanelIdQueryBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /v2/housecheck/temperatures:
+    post:
+      tags: [House check]
+      operationId: getHousecheckTemperatures
+      summary: Get house-check temperature data
+      x-data-query: true
+      requestBody:
+        $ref: '#/components/requestBodies/PanelIdQueryBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /housecheck/temperatures/average:
+    post:
+      tags: [House check]
+      operationId: getAverageTemperatures
+      summary: Get average temperatures
+      x-data-query: true
+      requestBody:
+        $ref: '#/components/requestBodies/PanelIdQueryBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /housecheck/temperatures/average/{period}:
+    post:
+      tags: [House check]
+      operationId: getAverageTemperaturesByPeriod
+      summary: Get average temperatures for a period
+      x-data-query: true
+      parameters:
+        - name: period
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Period value passed by the web client; accepted values are undocumented.
+      requestBody:
+        $ref: '#/components/requestBodies/PanelIdQueryBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /housecheck/panels/{panel_id}/humidity:
+    get:
+      tags: [House check]
+      operationId: getPanelHumidity
+      summary: Get panel humidity data
+      parameters:
+        - $ref: '#/components/parameters/PanelIdPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /v2/housecheck/cameras/{panel_id}:
+    get:
+      tags: [House check]
+      operationId: getHousecheckCameras
+      summary: Get camera data
+      parameters:
+        - $ref: '#/components/parameters/PanelIdPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /v3/panels/{panel_id}/state:
+    get:
+      tags: [Panel]
+      operationId: getPanelState
+      summary: Get panel state
+      parameters:
+        - $ref: '#/components/parameters/PanelIdPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /v3/panels/{panel_id}/areas/{area_slot_id}/arm:
+    post:
+      tags: [Panel]
+      operationId: armPanelArea
+      summary: Arm a panel area
+      x-state-changing: true
+      parameters:
+        - $ref: '#/components/parameters/PanelIdPath'
+        - $ref: '#/components/parameters/AreaSlotIdPath'
+      requestBody:
+        $ref: '#/components/requestBodies/UserCode'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /v3/panels/{panel_id}/areas/{area_slot_id}/disarm:
+    post:
+      tags: [Panel]
+      operationId: disarmPanelArea
+      summary: Disarm a panel area
+      x-state-changing: true
+      parameters:
+        - $ref: '#/components/parameters/PanelIdPath'
+        - $ref: '#/components/parameters/AreaSlotIdPath'
+      requestBody:
+        $ref: '#/components/requestBodies/UserCode'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /v3/panels/{panel_id}/areas/{area_slot_id}/partialarm:
+    post:
+      tags: [Panel]
+      operationId: partiallyArmPanelArea
+      summary: Partially arm a panel area
+      x-state-changing: true
+      parameters:
+        - $ref: '#/components/parameters/PanelIdPath'
+        - $ref: '#/components/parameters/AreaSlotIdPath'
+      requestBody:
+        $ref: '#/components/requestBodies/UserCode'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /account/GetPanelList:
+    get:
+      tags: [Panel]
+      operationId: getPanelList
+      summary: Get available panels
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+  /Login/GetUser:
+    get:
+      tags: [Account]
+      operationId: getUser
+      summary: Get the current user
+      responses:
+        '200':
+          $ref: '#/components/responses/ObservedJson'
+        default:
+          $ref: '#/components/responses/UnspecifiedError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        The web client obtains its access token through Auth0 at login.sectoralarm.com,
+        using authorization code with PKCE (S256), then sends it as a bearer token.
+        The observed client ID is keCW6wogC4jMscX1CdZ1WAKmLhcGdlHo and the audience is
+        https://minside.sectoralarm.no. Additional Platform and Version headers are also
+        sent by the web client; their accepted values may vary by client version.
+  parameters:
+    PanelIdQuery:
+      name: panelId
+      in: query
+      required: true
+      schema:
+        type: string
+    PanelIdPath:
+      name: panel_id
+      in: path
+      required: true
+      schema:
+        type: string
+    AreaSlotIdPath:
+      name: area_slot_id
+      in: path
+      required: true
+      schema:
+        type: string
+    SwitchIdQuery:
+      name: switchId
+      in: query
+      required: true
+      schema:
+        type: string
+  requestBodies:
+    ObservedJson:
+      required: true
+      description: Request body shape is not exposed by the bundled client call site.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ObservedJsonObject'
+    PanelIdQueryBody:
+      required: true
+      description: Observed body used by the web client for house-check data requests.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PanelIdRequest'
+    UserCode:
+      required: true
+      description: Observed body sent by the web client for v3 area arming operations.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UserCodeRequest'
+  responses:
+    ObservedJson:
+      description: Successful response; exact response schema is undocumented.
+      content:
+        application/json:
+          schema: {}
+    UnspecifiedError:
+      description: Error response; exact status codes and schema are undocumented.
+      content:
+        application/json:
+          schema: {}
+  schemas:
+    LoginRequest:
+      type: object
+      required: [UserId, Password]
+      properties:
+        UserId:
+          type: string
+        Password:
+          type: string
+          format: password
+      additionalProperties: false
+    LoginResponse:
+      type: object
+      required: [AuthorizationToken]
+      properties:
+        AuthorizationToken:
+          type: string
+      additionalProperties: true
+    LegacyPanelIdRequest:
+      type: object
+      required: [PanelId]
+      properties:
+        PanelId:
+          type: string
+      additionalProperties: true
+    PanelIdRequest:
+      type: object
+      required: [panelId]
+      properties:
+        panelId:
+          type: string
+      additionalProperties: false
+    UserCodeRequest:
+      type: object
+      required: [UserCode]
+      properties:
+        UserCode:
+          type: string
+      additionalProperties: false
+    ObservedJsonObject:
+      type: object
+      description: Placeholder for a JSON object whose properties are not fully documented.
+      additionalProperties: true
