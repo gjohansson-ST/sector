@@ -32,21 +32,17 @@ On alarm installations which are not wired, make sure you take the binary sensor
 
 ## Installation ##
 
-**Minimum Required Home Assistant version:** 2026.1.0
+**Minimum Required Home Assistant version:** 2026.11
 
-### Option 1: HACS (recommended)
+### Option 1: Home Assistant Marketplace (recommended)
 
-Click the button below to add the repository to HACS:
+Open the Sector repository in the Marketplace and install the integration:
 
-[![Add integrations](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start?domain=sector)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=gjohansson-ST&repository=sector)
 
-After installation:
+After installation, restart Home Assistant. Then start the setup flow using the button below, or go to **Settings → Devices & services → Add integration** and search for **Sector Alarm**.
 
-1. Restart Home Assistant
-2. Go to **Settings → Integrations**
-3. Click **Add Integration**
-4. Search for **Sector Alarm**
-5. Follow the on-screen setup instructions
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sector)
 
 ### Option 2: Manual ###
 
