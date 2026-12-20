@@ -89,9 +89,9 @@ async def async_setup_entry(
                             serial_no,
                         )
 
-                if (
-                    "changed_by" in entity
-                    or entity_model in ("panel_status", DataEndpointType.PANEL_STATUS.value)
+                if "changed_by" in entity or entity_model in (
+                    "panel_status",
+                    DataEndpointType.PANEL_STATUS.value,
                 ):
                     entities.append(
                         SectorAlarmChangedBySensor(
@@ -102,12 +102,6 @@ async def async_setup_entry(
                             entity_model,
                         )
                     )
-
-                # 3. Ajouter "Change channel" en dernier
-                if (
-                    "changed_by" in entity
-                    or entity_model in ("panel_status", DataEndpointType.PANEL_STATUS.value)
-                ):
                     entities.append(
                         SectorAlarmChangedByChannelSensor(
                             coordinator,
@@ -184,7 +178,7 @@ class SectorAlarmChangedBySensor(
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return extra attributes like the channel."""
         entity = self.entity_data or {}
-        attrs = {}
+        attrs = dict(super().extra_state_attributes)
         channel = entity.get("changed_by_channel")
         if channel is not None:
             attrs["channel"] = channel
@@ -201,7 +195,7 @@ class SectorAlarmChangedByChannelSensor(
         "keytag_channel",
         "app",
         "keypad",
-    ]  # Ajoute ici toutes les valeurs brutes renvoyées par l'API Sector
+    ]  # Keep in sync with raw channel values returned by the Sector API
     _attr_translation_key = "changed_by_channel"
     _attr_icon = "mdi:remote"
 
@@ -230,4 +224,8 @@ class SectorAlarmChangedByChannelSensor(
             return "keypad"
 
         normalized = channel.lower()
-        return normalized if normalized in self._attr_options else channel
+        if normalized in self._attr_options:
+            return normalized
+
+        _LOGGER.warning("Unknown Sector Alarm change channel value: %s", channel)
+        return None

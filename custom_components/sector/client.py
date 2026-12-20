@@ -294,18 +294,11 @@ class SectorAlarmAPI:
         """Retrieve all relevant data from the API."""
         data = {}
         data_endpoints = fetch_data_endpoints(data_endpoint_types)
-        for endpoint in data_endpoints:
+        for idx, endpoint in enumerate(data_endpoints):
             await self._retrieve_data(endpoint, data)
-            if len(data_endpoints) > 1:
+            if idx < len(data_endpoints) - 1:
                 await asyncio.sleep(0.1)
         return data
-
-    def _flatten_exception_group(self, eg: ExceptionGroup):
-        for exc in eg.exceptions:
-            if isinstance(exc, ExceptionGroup):
-                yield from self._flatten_exception_group(exc)
-            else:
-                yield exc
 
     async def _retrieve_data(
         self, endpoint: DataEndpoint, data: dict[DataEndpointType, APIResponse]

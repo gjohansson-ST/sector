@@ -265,7 +265,7 @@ class SectorDeviceDataUpdateCoordinator(SectorBaseDataUpdateCoordinator):
             self._data_endpoints = self._mandatory_endpoints | self._optional_endpoints
             _LOGGER.debug("Supported endpoint types: %s", self._data_endpoints)
 
-            # Extraire les logs dès le démarrage initial pour populer changed_by et changed_by_channel
+            # Process logs on initial setup to populate changed_by and changed_by_channel
             if DataEndpointType.LOGS in api_data:
                 self._event_logs = await self._device_proccessor.process_event_logs(
                     api_data, self._device_registry.fetch_devices()
@@ -372,8 +372,8 @@ class _DeviceProcessor:
         self._hass = hass
         self._panel_id = panel_id
         self._coordinator_name = coordinator_name
-        self._last_disarmed_by: str | None = getattr(self, "_last_disarmed_by", None)
-        self._last_disarmed_channel: str | None = getattr(self, "_last_disarmed_channel", None)
+        self._last_disarmed_by: str | None = None
+        self._last_disarmed_channel: str | None = None
 
     def _count_failed_entity(
         self, endpoint_type: DataEndpointType, devices: dict[str, Any]
@@ -453,13 +453,13 @@ class _DeviceProcessor:
         existing_entity = existing_device.get("entities", {}).get(endpoint_type.value, {})
 
         changed_by = (
-            self._last_disarmed_by 
-            if self._last_disarmed_by is not None 
+            self._last_disarmed_by
+            if self._last_disarmed_by is not None
             else existing_entity.get("changed_by")
         )
         changed_by_channel = (
-            self._last_disarmed_channel 
-            if self._last_disarmed_channel is not None 
+            self._last_disarmed_channel
+            if self._last_disarmed_channel is not None
             else existing_entity.get("changed_by_channel")
         )
 
@@ -642,7 +642,7 @@ class _DeviceProcessor:
                     for device in room.get("Devices", []):
                         self._process_housecheck_device(
                             endpoint_type,
-                            device, # type: ignore
+                            device,  # type: ignore
                             proccess_time,
                             devices,
                         )
@@ -653,7 +653,7 @@ class _DeviceProcessor:
                     for component in place.get("Components", []):
                         self._process_housecheck_device(
                             endpoint_type,
-                            component, # type: ignore
+                            component,  # type: ignore
                             proccess_time,
                             devices,
                         )
@@ -831,24 +831,24 @@ class _DeviceProcessor:
                 continue
 
             event_type = str(log_entry.get("EventType") or "").lower()
-            user = log_entry.get("User")
-            channel = log_entry.get("Channel")
+            user = str(log_entry.get("User") or "").strip()
+            channel = str(log_entry.get("Channel") or "").strip()
 
-            # 1. Capture immédiate du désarmement (indépendamment de lock_name)
+            # 1. Capture disarm events regardless of lock_name
             if event_type == "disarmed" and user:
-                self._last_disarmed_by = str(user).strip()
-                self._last_disarmed_channel = str(channel).strip() if channel else ""
+                self._last_disarmed_by = user
+                self._last_disarmed_channel = channel
                 _LOGGER.debug(
                     "Captured disarm event: user=%s, channel=%s",
                     self._last_disarmed_by,
                     self._last_disarmed_channel,
                 )
 
-            # 2. On filtre ensuite pour la suite du traitement propre aux serrures
+            # 2. Filter entries before lock-specific event processing
             lock_name = log_entry.get("LockName")
             timestamp = log_entry.get("Time")
 
-            if not lock_name or not timestamp:
+            if not lock_name or not event_type or not timestamp:
                 continue
 
             try:

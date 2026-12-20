@@ -65,7 +65,7 @@
             "changed_by_channel": {
                 "name": "Ändringskanal",
                 "state": {
-                    "keytag_channel": "Nybricka",
+                    "keytag_channel": "Nyckelbricka",
                     "app": "Mobilapp",
                     "keypad": "Knappsats"
                 }

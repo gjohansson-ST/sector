@@ -7,7 +7,8 @@ from homeassistant.const import PERCENTAGE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
-from custom_components.sector.const import RUNTIME_DATA
+from custom_components.sector.alarm_control_panel import SectorAlarmControlPanel
+from custom_components.sector.const import CONF_IGNORE_QUICK_ARM, RUNTIME_DATA
 from custom_components.sector.coordinator import DeviceRegistry
 from custom_components.sector.sensor import (
     SectorAlarmChangedByChannelSensor,
@@ -160,9 +161,88 @@ async def test_changed_by_and_channel_sensors(hass: HomeAssistant):
 
     changed_by = next(e for e in entities if isinstance(e, SectorAlarmChangedBySensor))
     assert changed_by.native_value == "John Doe"
-    assert changed_by.extra_state_attributes == {"channel": ""}
+    assert changed_by.extra_state_attributes == {
+        "serial_number": "PANEL1",
+        "channel": "",
+    }
 
     channel = next(
         e for e in entities if isinstance(e, SectorAlarmChangedByChannelSensor)
     )
     assert channel.native_value == "keypad"
+
+
+@pytest.mark.parametrize(
+    ("raw_channel", "expected"),
+    [
+        ("App", "app"),
+        ("KEYTAG_CHANNEL", "keytag_channel"),
+        ("keypad", "keypad"),
+        ("", "keypad"),
+        (None, None),
+        ("unknown_source", None),
+    ],
+)
+def test_changed_by_channel_sensor_normalization(raw_channel, expected):
+    device_registry = DeviceRegistry()
+    device_registry.register_device(
+        {
+            "serial_no": "PANEL1",
+            "name": "Alarm Panel",
+            "model": "Alarm panel",
+            "entities": {
+                "Alarm panel": {
+                    "name": "Alarm Control Panel",
+                    "model": "Alarm panel",
+                    "coordinator_name": _DEVICE_COORDINATOR_NAME,
+                    "changed_by": "John Doe",
+                    "changed_by_channel": raw_channel,
+                    "sensors": {},
+                }
+            },
+        }
+    )
+    coordinator = Mock(spec=DataUpdateCoordinator)
+    coordinator.data = {"device_registry": device_registry}
+
+    sensor = SectorAlarmChangedByChannelSensor(
+        coordinator, "PANEL1", "Alarm Panel", "Alarm panel", "Alarm panel"
+    )
+    assert sensor.native_value == expected
+
+
+def test_alarm_control_panel_changed_by_and_extra_state_attributes():
+    device_registry = DeviceRegistry()
+    device_registry.register_device(
+        {
+            "serial_no": "PANEL1",
+            "name": "Alarm Panel",
+            "model": "Alarm panel",
+            "entities": {
+                "Alarm panel": {
+                    "name": "Alarm Control Panel",
+                    "model": "Alarm panel",
+                    "coordinator_name": _DEVICE_COORDINATOR_NAME,
+                    "changed_by": "Jane Doe",
+                    "changed_by_channel": "App",
+                    "panel_quick_arm": False,
+                    "panel_partial_arm": True,
+                    "sensors": {"online": True, "alarm_status": 1},
+                }
+            },
+        }
+    )
+    coordinator = Mock(spec=DataUpdateCoordinator)
+    coordinator.data = {"device_registry": device_registry}
+
+    entry = Mock()
+    entry.options = {CONF_IGNORE_QUICK_ARM: False}
+
+    panel = SectorAlarmControlPanel(
+        coordinator, entry, "PANEL1", "Alarm Panel", "Alarm panel", "Alarm panel"
+    )
+    assert panel.changed_by == "Jane Doe"
+    assert panel.extra_state_attributes == {
+        "serial_number": "PANEL1",
+        "changed_by_channel": "App",
+    }
