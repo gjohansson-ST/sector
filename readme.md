@@ -24,29 +24,21 @@ This integration connects Home Assistant with the Sector Alarm system allowing m
 - ✅ Humidity sensors
 - ✅ Various binary sensors
 
-## Important notes ##
-
-On alarm installations which are not wired, make sure you take the binary sensor `Online` into account to ensure the alarm state is a trusted state. The entity for alarm panel can only be armed/disarmed on alarms which are online.
-
 <!-- ha-marketplace:exclude-start -->
 
 ## Installation ##
 
-**Minimum Required Home Assistant version:** 2026.1.0
+**Minimum Required Home Assistant version:** 2026.11.0
 
-### Option 1: HACS (recommended)
+### Option 1: Home Assistant Marketplace (recommended)
 
-Click the button below to add the repository to HACS:
+Open the Sector repository in the Marketplace and install the integration:
 
-[![Add integrations](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start?domain=sector)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=gjohansson-ST&repository=sector)
 
-After installation:
+Restart Home Assistant after installation, then start the setup flow using the button below or manually in **Settings → Devices & services → Add integration** by searching for **Sector Alarm**.
 
-1. Restart Home Assistant
-2. Go to **Settings → Integrations**
-3. Click **Add Integration**
-4. Search for **Sector Alarm**
-5. Follow the on-screen setup instructions
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sector)
 
 ### Option 2: Manual ###
 
