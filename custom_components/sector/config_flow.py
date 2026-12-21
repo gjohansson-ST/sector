@@ -6,7 +6,7 @@ import logging
 from collections.abc import Mapping
 from typing import Any
 
-import voluptuous as vol
+import probatio
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlowWithReload
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -33,13 +33,13 @@ from .const import CONF_IGNORE_QUICK_ARM, CONF_PANEL_ID, DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 
-def build_data_schema(default_email: str = "") -> vol.Schema:
-    return vol.Schema(
+def build_data_schema(default_email: str = "") -> probatio.Schema:
+    return probatio.Schema(
         {
-            vol.Required(CONF_EMAIL, default=default_email): TextSelector(
+            probatio.Required(CONF_EMAIL, default=default_email): TextSelector(
                 TextSelectorConfig(type=TextSelectorType.EMAIL, autocomplete="email")
             ),
-            vol.Required(CONF_PASSWORD): TextSelector(
+            probatio.Required(CONF_PASSWORD): TextSelector(
                 TextSelectorConfig(
                     type=TextSelectorType.PASSWORD, autocomplete="current-password"
                 )
@@ -48,10 +48,10 @@ def build_data_schema(default_email: str = "") -> vol.Schema:
     )
 
 
-def build_data_options_schema() -> vol.Schema:
-    return vol.Schema(
+def build_data_options_schema() -> probatio.Schema:
+    return probatio.Schema(
         {
-            vol.Optional(CONF_IGNORE_QUICK_ARM, default=False): BooleanSelector(),
+            probatio.Optional(CONF_IGNORE_QUICK_ARM, default=False): BooleanSelector(),
         }
     )
 
@@ -92,9 +92,9 @@ class SectorAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "authentication_failed"
             except AuthenticationError:
                 errors["base"] = "authentication_failed"
-            except Exception as e:
+            except Exception:
                 errors["base"] = "unknown_error"
-                _LOGGER.exception("Unexpected exception during authentication: %s", e)
+                _LOGGER.exception("Unexpected exception during authentication")
             else:
                 self.async_update_reload_and_abort(entry, data_updates=user_input)
                 return self.async_abort(reason="reauth_successful")
@@ -121,9 +121,9 @@ class SectorAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "authentication_failed"
             except AuthenticationError:
                 errors["base"] = "authentication_failed"
-            except Exception as e:
+            except Exception:
                 errors["base"] = "unknown_error"
-                _LOGGER.exception("Unexpected exception during authentication: %s", e)
+                _LOGGER.exception("Unexpected exception during authentication")
             else:
                 self.hass.config_entries.async_update_entry(
                     entry,
@@ -193,9 +193,9 @@ class SectorAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "authentication_failed"
             except AuthenticationError:
                 errors["base"] = "authentication_failed"
-            except Exception as e:
+            except Exception:
                 errors["base"] = "unknown_error"
-                _LOGGER.exception("Unexpected exception during authentication: %s", e)
+                _LOGGER.exception("Unexpected exception during authentication")
 
         data_schema = build_data_schema()
         data_schema_options = build_data_options_schema()
@@ -228,9 +228,9 @@ class SectorAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
             SelectOptionDict(value=pid, label=f"Panel {name}")
             for pid, name in self._panel_ids.items()
         ]
-        data_schema = vol.Schema(
+        data_schema = probatio.Schema(
             {
-                vol.Required(CONF_PANEL_ID): SelectSelector(
+                probatio.Required(CONF_PANEL_ID): SelectSelector(
                     SelectSelectorConfig(
                         options=panel_options, mode=SelectSelectorMode.DROPDOWN
                     )
