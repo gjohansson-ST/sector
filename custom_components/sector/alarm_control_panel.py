@@ -312,3 +312,22 @@ class SectorAlarmControlPanel( # pyright: ignore[reportIncompatibleVariableOverr
         alarm_panel = self.entity_data or {}
         sensors: dict[str, Any] = alarm_panel.get("sensors", {})
         return sensors.get("alarm_status", 0)
+
+    @property
+    def changed_by(self) -> str | None:
+        """Return the last user who triggered or changed the alarm state."""
+        entity_data = self.entity_data
+        if entity_data:
+            return entity_data.get("changed_by")
+        return None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return optional state attributes."""
+        attrs = dict(super().extra_state_attributes)
+        entity_data = self.entity_data
+        if entity_data:
+            channel = entity_data.get("changed_by_channel")
+            if channel is not None:
+                attrs["changed_by_channel"] = channel
+        return attrs
