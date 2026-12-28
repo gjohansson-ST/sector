@@ -1644,3 +1644,103 @@ async def test_async_update_data_should_raise_ConfigEntryAuthFailed_exception_on
         match="Failed To Login User",
     ):
         await device_coordinator._async_update_data()
+
+
+async def test_async_update_data_tracks_and_persists_last_disarmed_user(
+    hass: HomeAssistant,
+):
+    panel_info: PanelInfo = {
+        "PanelId": _PANEL_ID,
+        "PanelCodeLength": 6,
+        "QuickArmEnabled": True,
+        "CanPartialArm": True,
+        "Locks": [],
+        "Smartplugs": [],
+        "Temperatures": [],
+        "Capabilities": [],
+    }
+    panel_status: PanelStatus = {"IsOnline": True, "Status": 1}
+
+    mock_api = AsyncMock()
+    mock_api.retrieve_all_data.return_value = {
+        DataEndpointType.PANEL_STATUS: APIResponse(
+            response_code=200, response_is_json=True, response_data=panel_status
+        ),
+        DataEndpointType.LOGS: APIResponse(
+            response_code=200,
+            response_is_json=True,
+            response_data={
+                "Records": [
+                    {
+                        "User": "   ",
+                        "Channel": "App",
+                        "Time": "2026-01-01T12:00:00Z",
+                        "EventType": "disarmed",
+                        "LockName": "",
+                    },
+                    {
+                        "User": "Alice",
+                        "Channel": "App",
+                        "Time": "2026-01-01T11:00:00Z",
+                        "EventType": "disarmed",
+                        "LockName": "",
+                    },
+                    {
+                        "User": "Bob",
+                        "Channel": "Keytag_Channel",
+                        "Time": "2026-01-01T10:00:00Z",
+                        "EventType": "disarmed",
+                        "LockName": "",
+                    },
+                ]
+            },
+        ),
+    }
+
+    mock_panel_info_coordinator = _create_mock_sector_panel_info(panel_info)
+    mock_entity = _create_mock_config_entity()
+    mock_entity.add_to_hass(hass)
+
+    device_registry = DeviceRegistry()
+    device_coordinator = SectorDeviceDataUpdateCoordinator(
+        hass=hass,
+        entry=mock_entity,
+        sector_api=mock_api,
+        panel_info_coordinator=mock_panel_info_coordinator,
+        device_registry=device_registry,
+        coordinator_name=_DEVICE_COORDINATOR_NAME,
+        optional_endpoints={DataEndpointType.LOGS},
+        mandatory_endpoints={DataEndpointType.PANEL_STATUS},
+    )
+    device_coordinator._data_endpoints = {
+        DataEndpointType.PANEL_STATUS,
+        DataEndpointType.LOGS,
+    }
+
+    # First refresh picks newest valid disarmed entry ("Alice"), ignoring whitespace-only user
+    data = await device_coordinator._async_update_data()
+    entity = (
+        data["device_registry"]
+        .fetch_device(_PANEL_ID)["entities"][DataEndpointType.PANEL_STATUS.value]
+    )
+    assert entity["changed_by"] == "Alice"
+    assert entity["changed_by_channel"] == "App"
+
+    # Subsequent refresh with no disarmed record preserves last known user & channel
+    mock_api.retrieve_all_data.return_value = {
+        DataEndpointType.PANEL_STATUS: APIResponse(
+            response_code=200, response_is_json=True, response_data=panel_status
+        ),
+        DataEndpointType.LOGS: APIResponse(
+            response_code=200,
+            response_is_json=True,
+            response_data={"Records": []},
+        ),
+    }
+    data = await device_coordinator._async_update_data()
+    entity = (
+        data["device_registry"]
+        .fetch_device(_PANEL_ID)["entities"][DataEndpointType.PANEL_STATUS.value]
+    )
+    assert entity["changed_by"] == "Alice"
+    assert entity["changed_by_channel"] == "App"

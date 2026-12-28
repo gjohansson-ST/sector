@@ -56,5 +56,20 @@
                 }
             }
         }
+    },
+    "entity": {
+        "sensor": {
+            "changed_by": {
+                "name": "Dernier utilisateur"
+            },
+            "changed_by_channel": {
+                "name": "Canal de modification",
+                "state": {
+                    "keytag_channel": "Badge",
+                    "app": "Application mobile",
+                    "keypad": "Clavier"
+                }
+            }
+        }
     }
 }
